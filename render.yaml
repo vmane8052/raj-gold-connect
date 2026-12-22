@@ -12,13 +12,3 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: OWNER_LOGIN_ID
-        value: rajowner
-      - key: OWNER_PASSWORD
-        sync: false
-      - key: OWNER_NAME
-        value: Raj Gold Owner
-      - key: OWNER_PHONE
-        value: "+91 98765 43210"
-      - key: OWNER_SHOP_NAME
-        value: Raj Gold Connect

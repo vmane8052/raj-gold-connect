@@ -7,19 +7,20 @@ const { connectDatabase } = require('../config/db');
 const User = require('../models/User');
 
 /**
- * Ensures the single main Owner document exists in the MongoDB Atlas `user` collection.
+ * Ensures at least one main Owner document exists in the MongoDB Atlas `user` collection.
+ * If an owner already exists in the database, no env credentials are needed.
  */
 async function ensureMainOwnerSeeded() {
+  const existing = await User.findOne({ role: 'owner' });
+  if (existing) {
+    return existing;
+  }
+
   const loginId = (process.env.OWNER_LOGIN_ID || 'rajowner').trim();
   const plainPassword = process.env.OWNER_PASSWORD || 'RajGold@2026';
   const name = process.env.OWNER_NAME || 'Raj Gold Owner';
   const phone = process.env.OWNER_PHONE || '+91 98765 43210';
   const shopName = process.env.OWNER_SHOP_NAME || 'Raj Gold Connect';
-
-  const existing = await User.findOne({ loginId, role: 'owner' });
-  if (existing) {
-    return existing;
-  }
 
   const passwordHash = await bcrypt.hash(plainPassword, 10);
   const owner = await User.create({
