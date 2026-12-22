@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: raj-gold-connect-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_LOGIN_ID
+        value: rajowner
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: OWNER_NAME
+        value: Raj Gold Owner
+      - key: OWNER_PHONE
+        value: "+91 98765 43210"
+      - key: OWNER_SHOP_NAME
+        value: Raj Gold Connect

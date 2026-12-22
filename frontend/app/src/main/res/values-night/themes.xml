@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.RajGoldConnect" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/gold_bright</item>
+        <item name="colorOnPrimary">@color/gold_button_text</item>
+        <item name="colorSurface">@color/purple_bg_bottom</item>
+        <item name="android:windowBackground">@color/purple_bg_bottom</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/purple_bg_bottom</item>
+    </style>
+</resources>

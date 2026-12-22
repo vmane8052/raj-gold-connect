@@ -1,0 +1,11 @@
+.gradle/
+backend/node_modules/
+backend/.env
+frontend/.gradle/
+frontend/.idea/
+frontend/local.properties
+frontend/app/build/
+frontend/build/
+*.apk
+*.aab
+.DS_Store

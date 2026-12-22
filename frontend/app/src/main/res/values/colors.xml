@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Raj Gold Connect: Purple + Premium Gold Palette -->
+    <color name="purple_bg_top">#27084E</color>
+    <color name="purple_bg_mid">#190533</color>
+    <color name="purple_bg_bottom">#11041E</color>
+    <color name="purple_header_top">#2A0954</color>
+    <color name="purple_header_bottom">#1A0437</color>
+    <color name="purple_icon">#3D1668</color>
+    <color name="purple_hint">#675B7A</color>
+    <color name="purple_text_dark">#1D0B33</color>
+    <color name="purple_text_muted">#54466B</color>
+
+    <color name="gold_light">#FFF09C</color>
+    <color name="gold_bright">#F7CB45</color>
+    <color name="gold_mid">#E6A817</color>
+    <color name="gold_dark">#B97B09</color>
+    <color name="gold_button_text">#140900</color>
+
+    <color name="screen_light_bg">#FAF8FE</color>
+    <color name="screen_light_bg_bottom">#F2EEF9</color>
+    <color name="white_card_stroke">#E2DCEB</color>
+
+    <color name="card_outer_bg">#E6E2EE</color>
+    <color name="card_outer_stroke">#CCFFFFFF</color>
+    <color name="card_field_bg">#FFFFFFFF</color>
+    <color name="card_field_stroke">#FFDAD4E5</color>
+
+    <color name="status_green">#189B3B</color>
+    <color name="status_green_dark">#117A2C</color>
+    <color name="status_red">#E52828</color>
+    <color name="status_red_dark">#C21818</color>
+    <color name="status_inactive">#736985</color>
+    <color name="divider_soft">#EAE5F2</color>
+    <color name="avatar_ring">#9BA7C4</color>
+    <color name="avatar_bg">#E8EDF7</color>
+    <color name="avatar_tint">#3F4B6B</color>
+
+    <color name="whatsapp_green">#25D366</color>
+    <color name="whatsapp_green_dark">#128C7E</color>
+    <color name="whatsapp_preview_top">#FFFDF6</color>
+    <color name="whatsapp_preview_bottom">#FFF1CE</color>
+    <color name="whatsapp_preview_stroke">#E8D49E</color>
+    <color name="tab_inactive_bg">#E6E2EE</color>
+    <color name="table_header_bg">#F3EFFA</color>
+</resources>

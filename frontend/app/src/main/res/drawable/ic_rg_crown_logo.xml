@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="114dp"
+    android:viewportWidth="200"
+    android:viewportHeight="190">
+
+    <!-- Royal 5-Point Crown -->
+    <path
+        android:pathData="M48,58 L38,26 L67,44 L83,16 L100,42 L117,16 L133,44 L162,26 L152,58 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="100"
+                android:endY="62"
+                android:startX="100"
+                android:startY="12"
+                android:type="linear">
+                <item android:color="#FFF3AC" android:offset="0.0" />
+                <item android:color="#F4C239" android:offset="0.55" />
+                <item android:color="#C7850C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crown Tip Jewels -->
+    <path
+        android:fillColor="#FFF2A6"
+        android:pathData="M37,20 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFF2A6"
+        android:pathData="M83,11 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFF2A6"
+        android:pathData="M117,11 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFF2A6"
+        android:pathData="M163,20 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFF2A6"
+        android:pathData="M100,8 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+
+    <!-- Crown Curved Base Band -->
+    <path
+        android:pathData="M48,62 Q100,56 152,62 L149,69 Q100,63 51,69 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="152"
+                android:endY="66"
+                android:startX="48"
+                android:startY="66"
+                android:type="linear">
+                <item android:color="#D29010" android:offset="0.0" />
+                <item android:color="#FCE48D" android:offset="0.5" />
+                <item android:color="#C9860C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized Serif R with sweeping lower leg -->
+    <path
+        android:pathData="M26,76 L84,76 C104,76 116,86 116,102 C116,115 106,124 91,127 C100,136 113,157 132,167 C144,173 158,171 168,164 L166,171 C153,181 135,183 119,174 C101,164 89,141 78,129 L63,129 L63,153 C63,158 66,160 73,161 L73,165 L35,165 L35,161 C42,160 45,158 45,153 L45,89 C45,83 41,81 26,80 Z M63,86 L63,119 L79,119 C91,119 98,113 98,102 C98,91 91,86 79,86 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="100"
+                android:endY="180"
+                android:startX="100"
+                android:startY="76"
+                android:type="linear">
+                <item android:color="#FFF3AC" android:offset="0.0" />
+                <item android:color="#F4C239" android:offset="0.5" />
+                <item android:color="#BF7C08" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized Serif G -->
+    <path
+        android:pathData="M144,78 C153,78 161,80 167,83 L167,102 L162,102 C159,91 152,85 141,85 C124,85 114,98 114,121 C114,143 125,156 142,156 C149,156 154,154 156,151 L156,131 C156,126 153,124 146,123 L146,119 L179,119 L179,123 C174,124 172,126 172,131 L172,156 C163,162 152,165 139,165 C113,165 95,147 95,121 C95,94 114,78 144,78 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="138"
+                android:endY="165"
+                android:startX="138"
+                android:startY="78"
+                android:type="linear">
+                <item android:color="#FFF3AC" android:offset="0.0" />
+                <item android:color="#F4C239" android:offset="0.5" />
+                <item android:color="#BF7C08" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
