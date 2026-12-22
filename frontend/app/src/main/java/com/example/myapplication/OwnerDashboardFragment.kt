@@ -38,12 +38,26 @@ class OwnerDashboardFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         refreshContent()
+        context?.let { ctx ->
+            RateApiClient.syncLatestRates(ctx) {
+                if (isAdded && _binding != null) {
+                    refreshContent()
+                }
+            }
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && _binding != null) {
             refreshContent()
+            context?.let { ctx ->
+                RateApiClient.syncLatestRates(ctx) {
+                    if (isAdded && _binding != null) {
+                        refreshContent()
+                    }
+                }
+            }
         }
     }
 

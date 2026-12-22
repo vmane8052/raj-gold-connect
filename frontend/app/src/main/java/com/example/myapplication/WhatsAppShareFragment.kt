@@ -42,12 +42,26 @@ class WhatsAppShareFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         bindRatePreview()
+        context?.let { ctx ->
+            RateApiClient.syncLatestRates(ctx) {
+                if (isAdded && _binding != null) {
+                    bindRatePreview()
+                }
+            }
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && _binding != null) {
             bindRatePreview()
+            context?.let { ctx ->
+                RateApiClient.syncLatestRates(ctx) {
+                    if (isAdded && _binding != null) {
+                        bindRatePreview()
+                    }
+                }
+            }
         }
     }
 

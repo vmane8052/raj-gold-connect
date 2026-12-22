@@ -12,7 +12,8 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * REST client & session manager connecting the Android app to the Node.js + MongoDB Atlas backend.
+ * Shared REST HTTP client & Owner JWT session manager
+ * connecting the Android app to the Render Node.js + MongoDB Atlas backend.
  */
 object OwnerAuthClient {
 
@@ -26,12 +27,17 @@ object OwnerAuthClient {
     // Live Render deployment URL for Raj Gold Connect Node.js backend.
     private const val DEFAULT_BASE_URL = "https://raj-gold-connect.onrender.com"
 
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor = Executors.newCachedThreadPool()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     sealed class LoginResult {
         data class Success(val loginId: String, val name: String) : LoginResult()
         data class Failure(val message: String, val isNetworkError: Boolean) : LoginResult()
+    }
+
+    sealed class ApiResponse {
+        data class Success(val json: JSONObject) : ApiResponse()
+        data class Failure(val message: String, val isNetworkError: Boolean, val statusCode: Int = 0) : ApiResponse()
     }
 
     fun getBaseUrl(context: Context): String {
@@ -48,6 +54,12 @@ object OwnerAuthClient {
                 .putString(KEY_BASE_URL, cleaned)
                 .apply()
         }
+    }
+
+    fun getToken(context: Context): String? {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_TOKEN, null)
+            ?.takeIf { it.isNotBlank() }
     }
 
     fun clearSession(context: Context) {
@@ -67,29 +79,70 @@ object OwnerAuthClient {
         callback: (LoginResult) -> Unit
     ) {
         val appContext = context.applicationContext
-        val endpoint = "${getBaseUrl(appContext)}/api/auth/owner-login"
+        val payload = JSONObject().apply {
+            put("loginId", loginId)
+            put("password", password)
+        }
+
+        executeJsonRequest(
+            context = appContext,
+            path = "/api/auth/owner-login",
+            method = "POST",
+            bodyJson = payload,
+            bearerToken = null
+        ) { response ->
+            when (response) {
+                is ApiResponse.Success -> {
+                    val token = response.json.optString("token", "")
+                    val userObj = response.json.optJSONObject("user")
+                    val ownerLoginId = userObj?.optString("loginId", loginId) ?: loginId
+                    val ownerName = userObj?.optString("name", "Owner") ?: "Owner"
+                    val shopName = userObj?.optString("shopName", "Raj Gold Connect") ?: "Raj Gold Connect"
+                    saveSession(appContext, token, ownerLoginId, ownerName, shopName)
+                    callback(LoginResult.Success(ownerLoginId, ownerName))
+                }
+
+                is ApiResponse.Failure -> {
+                    callback(LoginResult.Failure(response.message, response.isNetworkError))
+                }
+            }
+        }
+    }
+
+    fun executeJsonRequest(
+        context: Context,
+        path: String,
+        method: String,
+        bodyJson: JSONObject? = null,
+        bearerToken: String? = null,
+        callback: (ApiResponse) -> Unit
+    ) {
+        val appContext = context.applicationContext
+        val endpoint = "${getBaseUrl(appContext)}$path"
 
         executor.execute {
             var connection: HttpURLConnection? = null
             try {
                 val url = URL(endpoint)
                 connection = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
+                    requestMethod = method
                     connectTimeout = 30000
                     readTimeout = 30000
-                    doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                     setRequestProperty("Accept", "application/json")
+                    if (!bearerToken.isNullOrBlank()) {
+                        setRequestProperty("Authorization", "Bearer $bearerToken")
+                    }
+                    if (bodyJson != null) {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                    }
                 }
 
-                val payload = JSONObject().apply {
-                    put("loginId", loginId)
-                    put("password", password)
-                }
-
-                OutputStreamWriter(connection.outputStream, Charsets.UTF_8).use { writer ->
-                    writer.write(payload.toString())
-                    writer.flush()
+                if (bodyJson != null) {
+                    OutputStreamWriter(connection.outputStream, Charsets.UTF_8).use { writer ->
+                        writer.write(bodyJson.toString())
+                        writer.flush()
+                    }
                 }
 
                 val statusCode = connection.responseCode
@@ -105,28 +158,19 @@ object OwnerAuthClient {
 
                 val json = runCatching { JSONObject(responseBody) }.getOrNull()
                 if (statusCode in 200..299 && json?.optBoolean("success", false) == true) {
-                    val token = json.optString("token", "")
-                    val userObj = json.optJSONObject("user")
-                    val ownerLoginId = userObj?.optString("loginId", loginId) ?: loginId
-                    val ownerName = userObj?.optString("name", "Owner") ?: "Owner"
-                    val shopName = userObj?.optString("shopName", "Raj Gold Connect") ?: "Raj Gold Connect"
-
-                    saveSession(appContext, token, ownerLoginId, ownerName, shopName)
-                    mainHandler.post {
-                        callback(LoginResult.Success(ownerLoginId, ownerName))
-                    }
+                    mainHandler.post { callback(ApiResponse.Success(json)) }
                 } else {
                     val serverMsg = json?.optString("message")
                         ?.takeIf { it.isNotBlank() }
-                        ?: "Login failed (HTTP $statusCode)"
+                        ?: "Request failed (HTTP $statusCode)"
                     mainHandler.post {
-                        callback(LoginResult.Failure(serverMsg, isNetworkError = false))
+                        callback(ApiResponse.Failure(serverMsg, isNetworkError = false, statusCode = statusCode))
                     }
                 }
             } catch (e: Exception) {
                 val message = e.localizedMessage ?: "Unable to reach backend server."
                 mainHandler.post {
-                    callback(LoginResult.Failure(message, isNetworkError = true))
+                    callback(ApiResponse.Failure(message, isNetworkError = true))
                 }
             } finally {
                 connection?.disconnect()

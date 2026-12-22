@@ -56,12 +56,26 @@ class RateHistoryFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         renderSelectedTab()
+        context?.let { ctx ->
+            RateApiClient.syncRateHistory(ctx) {
+                if (isAdded && _binding != null) {
+                    renderSelectedTab()
+                }
+            }
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && _binding != null) {
             renderSelectedTab()
+            context?.let { ctx ->
+                RateApiClient.syncRateHistory(ctx) {
+                    if (isAdded && _binding != null) {
+                        renderSelectedTab()
+                    }
+                }
+            }
         }
     }
 

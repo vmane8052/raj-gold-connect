@@ -6,11 +6,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.databinding.ActivityGoldRateUpdateBinding
 
 /**
- * Screen for the Owner to update daily 24K, 22K, and 18K Gold rates along with the Rate Date.
+ * Screen for the Owner to update daily 24K, 22K, and 18K Gold rates
+ * and persist them to MongoDB Atlas via the Render Node.js backend.
  */
 class GoldRateUpdateActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityGoldRateUpdateBinding
+    private var isSaving = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,14 +51,38 @@ class GoldRateUpdateActivity : AppCompatActivity() {
     }
 
     private fun saveGoldRates() {
+        if (isSaving) return
+
         val invalidMessage = getString(R.string.error_invalid_rate)
         val rate24k = binding.etRate24k.parsePositiveRateOrError(invalidMessage) ?: return
         val rate22k = binding.etRate22k.parsePositiveRateOrError(invalidMessage) ?: return
         val rate18k = binding.etRate18k.parsePositiveRateOrError(invalidMessage) ?: return
         val rateDate = binding.tvRateDate.text.toString()
 
-        RateStore.saveGoldRates(this, rate24k, rate22k, rate18k, rateDate)
-        Toast.makeText(this, R.string.msg_gold_rates_saved, Toast.LENGTH_SHORT).show()
-        finish()
+        setSavingState(true)
+
+        RateApiClient.saveGoldRates(this, rate24k, rate22k, rate18k, rateDate) { result ->
+            if (isFinishing || isDestroyed) return@saveGoldRates
+            setSavingState(false)
+
+            when (result) {
+                is RateApiClient.SaveResult.Success -> {
+                    Toast.makeText(this, R.string.msg_gold_rates_saved, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+
+                is RateApiClient.SaveResult.Failure -> {
+                    Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun setSavingState(saving: Boolean) {
+        isSaving = saving
+        binding.btnSaveGoldRate.isEnabled = !saving
+        binding.btnSaveGoldRate.text = getString(
+            if (saving) R.string.btn_saving_rate else R.string.btn_save_rate
+        )
     }
 }

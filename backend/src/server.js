@@ -6,7 +6,9 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const { connectDatabase } = require('./config/db');
 const { ensureMainOwnerSeeded } = require('./seed/seedOwner');
+const { ensureInitialRatesSeeded } = require('./seed/seedRates');
 const authRoutes = require('./routes/authRoutes');
+const rateRoutes = require('./routes/rateRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -17,6 +19,7 @@ async function ensureInitialized() {
     initPromise = (async () => {
       await connectDatabase();
       await ensureMainOwnerSeeded();
+      await ensureInitialRatesSeeded();
     })().catch((err) => {
       initPromise = null;
       throw err;
@@ -58,6 +61,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/rates', rateRoutes);
 
 if (require.main === module) {
   ensureInitialized()

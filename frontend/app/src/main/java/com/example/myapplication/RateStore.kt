@@ -72,7 +72,8 @@ object RateStore {
         rate24k: Long,
         rate22k: Long,
         rate18k: Long,
-        rateDate: String
+        rateDate: String,
+        lastUpdatedOverride: String? = null
     ) {
         val history = getGoldHistory(context).toMutableList()
         val existingIdx = history.indexOfFirst { it.date == rateDate }
@@ -89,12 +90,17 @@ object RateStore {
             .putLong(KEY_GOLD_22K, rate22k)
             .putLong(KEY_GOLD_18K, rate18k)
             .putString(KEY_GOLD_DATE, rateDate)
-            .putString(KEY_LAST_UPDATED, formatUpdatedNow())
+            .putString(KEY_LAST_UPDATED, lastUpdatedOverride ?: formatUpdatedNow())
             .putString(KEY_GOLD_HISTORY, serializeGoldHistory(history))
             .apply()
     }
 
-    fun saveSilverRate(context: Context, silverRate: Long, rateDate: String) {
+    fun saveSilverRate(
+        context: Context,
+        silverRate: Long,
+        rateDate: String,
+        lastUpdatedOverride: String? = null
+    ) {
         val history = getSilverHistory(context).toMutableList()
         val existingIdx = history.indexOfFirst { it.date == rateDate }
         val entry = SilverHistoryEntry(rateDate, silverRate)
@@ -108,9 +114,32 @@ object RateStore {
             .edit()
             .putLong(KEY_SILVER_RATE, silverRate)
             .putString(KEY_SILVER_DATE, rateDate)
-            .putString(KEY_LAST_UPDATED, formatUpdatedNow())
+            .putString(KEY_LAST_UPDATED, lastUpdatedOverride ?: formatUpdatedNow())
             .putString(KEY_SILVER_HISTORY, serializeSilverHistory(history))
             .apply()
+    }
+
+    fun replaceHistoryFromServer(
+        context: Context,
+        goldHistory: List<GoldHistoryEntry>,
+        silverHistory: List<SilverHistoryEntry>
+    ) {
+        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        if (goldHistory.isNotEmpty()) {
+            val latest = goldHistory.first()
+            editor.putLong(KEY_GOLD_24K, latest.rate24k)
+                .putLong(KEY_GOLD_22K, latest.rate22k)
+                .putLong(KEY_GOLD_18K, latest.rate18k)
+                .putString(KEY_GOLD_DATE, latest.date)
+                .putString(KEY_GOLD_HISTORY, serializeGoldHistory(goldHistory))
+        }
+        if (silverHistory.isNotEmpty()) {
+            val latestSilver = silverHistory.first()
+            editor.putLong(KEY_SILVER_RATE, latestSilver.ratePerKg)
+                .putString(KEY_SILVER_DATE, latestSilver.date)
+                .putString(KEY_SILVER_HISTORY, serializeSilverHistory(silverHistory))
+        }
+        editor.apply()
     }
 
     fun getGoldHistory(context: Context): List<GoldHistoryEntry> {
