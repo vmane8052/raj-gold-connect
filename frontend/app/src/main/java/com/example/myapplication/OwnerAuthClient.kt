@@ -23,8 +23,8 @@ object OwnerAuthClient {
     private const val KEY_OWNER_NAME = "owner_name"
     private const val KEY_SHOP_NAME = "shop_name"
 
-    // 10.0.2.2 reaches the host machine's localhost:5000 from Android Emulator.
-    private const val DEFAULT_BASE_URL = "http://10.0.2.2:5000"
+    // Live Render deployment URL for Raj Gold Connect Node.js backend.
+    private const val DEFAULT_BASE_URL = "https://raj-gold-connect.onrender.com"
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -75,8 +75,8 @@ object OwnerAuthClient {
                 val url = URL(endpoint)
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
-                    connectTimeout = 8000
-                    readTimeout = 8000
+                    connectTimeout = 30000
+                    readTimeout = 30000
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                     setRequestProperty("Accept", "application/json")
