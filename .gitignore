@@ -4,6 +4,7 @@ backend/.env
 frontend/.gradle/
 frontend/.idea/
 frontend/local.properties
+local.properties
 frontend/app/build/
 frontend/build/
 *.apk
