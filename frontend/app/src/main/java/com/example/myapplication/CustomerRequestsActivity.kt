@@ -13,7 +13,7 @@ import com.example.myapplication.databinding.ItemCustomerRequestBinding
 
 /**
  * Screen for the Owner to review pending customer registration requests
- * and Approve or Reject each request.
+ * from MongoDB Atlas and Approve or Reject each request.
  */
 class CustomerRequestsActivity : AppCompatActivity() {
 
@@ -40,22 +40,34 @@ class CustomerRequestsActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         adapter = CustomerRequestAdapter(
             onApprove = { request ->
-                CustomerStore.approveRequest(this, request)
-                Toast.makeText(
-                    this,
-                    getString(R.string.msg_customer_approved, request.name),
-                    Toast.LENGTH_SHORT
-                ).show()
-                refreshRequests()
+                CustomerApiClient.approveRequest(this, request.id) { ok, err ->
+                    if (isFinishing || isDestroyed) return@approveRequest
+                    if (ok) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.msg_customer_approved, request.name),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        refreshRequests()
+                    } else {
+                        Toast.makeText(this, err ?: "Failed to approve request", Toast.LENGTH_SHORT).show()
+                    }
+                }
             },
             onReject = { request ->
-                CustomerStore.rejectRequest(this, request)
-                Toast.makeText(
-                    this,
-                    getString(R.string.msg_customer_rejected, request.name),
-                    Toast.LENGTH_SHORT
-                ).show()
-                refreshRequests()
+                CustomerApiClient.rejectRequest(this, request.id) { ok, err ->
+                    if (isFinishing || isDestroyed) return@rejectRequest
+                    if (ok) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.msg_customer_rejected, request.name),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        refreshRequests()
+                    } else {
+                        Toast.makeText(this, err ?: "Failed to reject request", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         )
         binding.rvCustomerRequests.layoutManager = LinearLayoutManager(this)
@@ -63,9 +75,20 @@ class CustomerRequestsActivity : AppCompatActivity() {
     }
 
     private fun refreshRequests() {
-        val requests = CustomerStore.getPendingRequests(this)
-        adapter.submitList(requests)
-        binding.tvEmptyState.visibility = if (requests.isEmpty()) View.VISIBLE else View.GONE
+        CustomerApiClient.fetchPendingRequests(this) { list, err ->
+            if (isFinishing || isDestroyed) return@fetchPendingRequests
+            if (list != null) {
+                adapter.submitList(list)
+                binding.tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            } else {
+                val fallback = CustomerStore.getPendingRequests(this)
+                adapter.submitList(fallback)
+                binding.tvEmptyState.visibility = if (fallback.isEmpty()) View.VISIBLE else View.GONE
+                if (!err.isNullOrBlank()) {
+                    Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     private class CustomerRequestAdapter(

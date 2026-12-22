@@ -5,11 +5,12 @@
     <string name="brand_full_name">RAJ GOLD CONNECT</string>
     <string name="splash_subtitle">Daily Gold &amp; Silver Rate</string>
 
-    <string name="owner_login_title">Owner Login</string>
-    <string name="hint_login_id">Login ID</string>
+    <string name="owner_login_title">Login</string>
+    <string name="hint_login_id">Login ID / Mobile Number</string>
     <string name="hint_password">Password</string>
     <string name="btn_login">Login</string>
     <string name="forgot_password">Forgot Password?</string>
+    <string name="new_customer_register">New Customer? Register</string>
 
     <string name="cd_brand_logo">Raj Gold Connect Crown Logo</string>
     <string name="cd_molten_gold">Molten gold pouring into melting crucible</string>
@@ -125,4 +126,40 @@
     <string name="login_connection_error_msg">Could not connect to Node.js backend at:\n%1$s\n\nMake sure the backend server is running. If using a real phone, set your PC\'s Wi-Fi IP address below (e.g. http://192.168.1.5:5000).</string>
     <string name="save_server_url">Save Server URL</string>
     <string name="msg_server_url_updated">Server URL updated</string>
+
+    <!-- Customer Signup, Pending Approval & Customer Dashboard -->
+    <string name="title_create_account">Create Account</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="hint_mobile_number">Mobile Number</string>
+    <string name="btn_register">Register</string>
+    <string name="btn_registering">Registering…</string>
+    <string name="already_have_account">Already have account? </string>
+    <string name="login_link">Login</string>
+    <string name="error_full_name_required">Please enter your full name</string>
+    <string name="error_mobile_required">Please enter a valid 10-digit mobile number</string>
+    <string name="error_password_min">Password must be at least 4 characters</string>
+
+    <string name="pending_title">Your Request is\nPending!</string>
+    <string name="pending_subtitle">Please wait, until shop owner\napproves your request.</string>
+    <string name="btn_back_to_home">Back to Home</string>
+    <string name="btn_refresh_status">Check Approval Status</string>
+    <string name="cd_pending_clock">Pending approval clock</string>
+    <string name="cd_hourglass">Pending approval hourglass</string>
+
+    <string name="welcome_label">Welcome</string>
+    <string name="todays_gold_silver_banner">Today\'s Gold &amp; Silver Rate</string>
+    <string name="label_24k_gold">24K Gold</string>
+    <string name="label_22k_gold">22K Gold</string>
+    <string name="label_18k_gold">18K Gold</string>
+    <string name="label_silver_999">Silver 999</string>
+    <string name="nav_history">History</string>
+    <string name="nav_notifications">Notifications</string>
+    <string name="nav_profile">Profile</string>
+    <string name="title_notifications">Notifications</string>
+    <string name="title_my_profile">My Profile</string>
+    <string name="account_inactive_title">Account Inactive</string>
+    <string name="account_inactive_message">Your account is currently inactive. Please contact Raj Gold Connect shop owner.</string>
+    <string name="account_rejected_title">Request Rejected</string>
+    <string name="account_rejected_message">Your registration request was rejected by the shop owner.</string>
+    <string name="still_pending_message">Your request is still pending approval.</string>
 </resources>

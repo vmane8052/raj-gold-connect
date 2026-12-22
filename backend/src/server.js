@@ -9,6 +9,7 @@ const { ensureMainOwnerSeeded } = require('./seed/seedOwner');
 const { ensureInitialRatesSeeded } = require('./seed/seedRates');
 const authRoutes = require('./routes/authRoutes');
 const rateRoutes = require('./routes/rateRoutes');
+const customerRoutes = require('./routes/customerRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -62,6 +63,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/rates', rateRoutes);
+app.use('/api/customers', customerRoutes);
 
 if (require.main === module) {
   ensureInitialized()

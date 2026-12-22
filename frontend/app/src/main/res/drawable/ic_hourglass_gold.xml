@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp"
+    android:height="112dp"
+    android:viewportWidth="100"
+    android:viewportHeight="112">
+    <!-- Top and Bottom Wooden/Purple Caps -->
+    <path
+        android:fillColor="#2C134D"
+        android:pathData="M20,10 L80,10 C82.5,10 84,12 84,14.5 C84,17 82.5,19 80,19 L20,19 C17.5,19 16,17 16,14.5 C16,12 17.5,10 20,10 Z" />
+    <path
+        android:fillColor="#2C134D"
+        android:pathData="M20,93 L80,93 C82.5,93 84,95 84,97.5 C84,100 82.5,102 80,102 L20,102 C17.5,102 16,100 16,97.5 C16,95 17.5,93 20,93 Z" />
+
+    <!-- Glass Outline -->
+    <path
+        android:fillColor="#88FFFFFF"
+        android:pathData="M26,19 L74,19 C74,39 58,49 52,56 C58,63 74,73 74,93 L26,93 C26,73 42,63 48,56 C42,49 26,39 26,19 Z"
+        android:strokeColor="#3D1F63"
+        android:strokeWidth="2.5" />
+
+    <!-- Top Golden Sand -->
+    <path android:pathData="M33,35 L67,35 C63,44 55,50 50,55 C45,50 37,44 33,35 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="50"
+                android:endY="55"
+                android:startX="50"
+                android:startY="35"
+                android:type="linear">
+                <item android:color="#FFE066" android:offset="0.0" />
+                <item android:color="#DF9A12" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Falling Sand Stream -->
+    <path
+        android:pathData="M50,55 L50,74"
+        android:strokeColor="#E8A617"
+        android:strokeWidth="2" />
+
+    <!-- Bottom Golden Sand Mound -->
+    <path android:pathData="M31,91 C34,79 44,72 50,72 C56,72 66,79 69,91 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="50"
+                android:endY="91"
+                android:startX="50"
+                android:startY="72"
+                android:type="linear">
+                <item android:color="#FFE066" android:offset="0.0" />
+                <item android:color="#D28B0B" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

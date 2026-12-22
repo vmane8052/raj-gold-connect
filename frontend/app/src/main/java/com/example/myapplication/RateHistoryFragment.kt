@@ -38,6 +38,10 @@ class RateHistoryFragment : Fragment() {
 
         binding.btnBack.setOnClickListener {
             (activity as? OwnerDashboardActivity)?.selectTab(OwnerNavTab.HOME)
+                ?: (activity as? CustomerDashboardActivity)?.selectTab(CustomerDashboardActivity.CustomerTab.HOME)
+        }
+        if (activity is CustomerDashboardActivity) {
+            binding.btnBack.visibility = View.GONE
         }
         binding.tabGold.setOnClickListener {
             if (!showingGold) {

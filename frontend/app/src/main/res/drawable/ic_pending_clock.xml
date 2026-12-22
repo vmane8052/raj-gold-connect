@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Outer soft cream-gold halo -->
+    <path
+        android:fillColor="#FFF5D6"
+        android:pathData="M60,6 A54,54 0 1,1 59.99,6 Z" />
+    <!-- Gold Clock Ring -->
+    <path
+        android:fillColor="#FFFDF5"
+        android:pathData="M60,18 A42,42 0 1,1 59.99,18 Z"
+        android:strokeWidth="6">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="102"
+                android:endY="102"
+                android:startX="18"
+                android:startY="18"
+                android:type="linear">
+                <item android:color="#FFE066" android:offset="0.0" />
+                <item android:color="#E5A213" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Clock Hands -->
+    <path
+        android:pathData="M60,34 L60,60 L77,71"
+        android:strokeColor="#2A1747"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
+    <path
+        android:fillColor="#2A1747"
+        android:pathData="M60,55.5 A4.5,4.5 0 1,1 59.99,55.5 Z" />
+</vector>

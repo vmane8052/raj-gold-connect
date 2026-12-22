@@ -38,25 +38,28 @@ class OwnerDashboardFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         refreshContent()
-        context?.let { ctx ->
-            RateApiClient.syncLatestRates(ctx) {
-                if (isAdded && _binding != null) {
-                    refreshContent()
-                }
-            }
-        }
+        syncFromServer()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && _binding != null) {
             refreshContent()
-            context?.let { ctx ->
-                RateApiClient.syncLatestRates(ctx) {
-                    if (isAdded && _binding != null) {
-                        refreshContent()
-                    }
-                }
+            syncFromServer()
+        }
+    }
+
+    private fun syncFromServer() {
+        val ctx = context ?: return
+        RateApiClient.syncLatestRates(ctx) {
+            if (isAdded && _binding != null) {
+                refreshContent()
+            }
+        }
+        CustomerApiClient.fetchSummary(ctx) { summary ->
+            if (summary != null && isAdded && _binding != null) {
+                binding.tvPendingCount.text = "(${summary.pendingCount})"
+                binding.tvTotalCount.text = "(${summary.totalCount})"
             }
         }
     }

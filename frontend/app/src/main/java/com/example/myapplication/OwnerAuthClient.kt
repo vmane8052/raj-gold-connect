@@ -12,7 +12,7 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Shared REST HTTP client & Owner JWT session manager
+ * Shared REST HTTP client & session manager for both Owner and Customer
  * connecting the Android app to the Render Node.js + MongoDB Atlas backend.
  */
 object OwnerAuthClient {
@@ -21,18 +21,28 @@ object OwnerAuthClient {
     private const val KEY_BASE_URL = "api_base_url"
     private const val KEY_TOKEN = "auth_token"
     private const val KEY_LOGIN_ID = "owner_login_id"
-    private const val KEY_OWNER_NAME = "owner_name"
+    private const val KEY_USER_NAME = "owner_name"
+    private const val KEY_USER_PHONE = "user_phone"
+    private const val KEY_USER_ROLE = "user_role"
+    private const val KEY_USER_STATUS = "user_status"
     private const val KEY_SHOP_NAME = "shop_name"
 
-    // Live Render deployment URL for Raj Gold Connect Node.js backend.
     private const val DEFAULT_BASE_URL = "https://raj-gold-connect.onrender.com"
 
     private val executor = Executors.newCachedThreadPool()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    sealed class LoginResult {
-        data class Success(val loginId: String, val name: String) : LoginResult()
-        data class Failure(val message: String, val isNetworkError: Boolean) : LoginResult()
+    data class AuthUser(
+        val loginId: String,
+        val name: String,
+        val phone: String,
+        val role: String,
+        val status: String
+    )
+
+    sealed class AuthResult {
+        data class Success(val user: AuthUser) : AuthResult()
+        data class Failure(val message: String, val isNetworkError: Boolean) : AuthResult()
     }
 
     sealed class ApiResponse {
@@ -62,21 +72,37 @@ object OwnerAuthClient {
             ?.takeIf { it.isNotBlank() }
     }
 
+    fun getUserName(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_USER_NAME, "Customer") ?: "Customer"
+    }
+
+    fun getUserPhone(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_USER_PHONE, "") ?: ""
+    }
+
     fun clearSession(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .remove(KEY_TOKEN)
             .remove(KEY_LOGIN_ID)
-            .remove(KEY_OWNER_NAME)
+            .remove(KEY_USER_NAME)
+            .remove(KEY_USER_PHONE)
+            .remove(KEY_USER_ROLE)
+            .remove(KEY_USER_STATUS)
             .remove(KEY_SHOP_NAME)
             .apply()
     }
 
-    fun loginOwner(
+    /**
+     * Unified login for both Owner (admin) and Customer via POST /api/auth/login.
+     */
+    fun login(
         context: Context,
         loginId: String,
         password: String,
-        callback: (LoginResult) -> Unit
+        callback: (AuthResult) -> Unit
     ) {
         val appContext = context.applicationContext
         val payload = JSONObject().apply {
@@ -86,27 +112,117 @@ object OwnerAuthClient {
 
         executeJsonRequest(
             context = appContext,
-            path = "/api/auth/owner-login",
+            path = "/api/auth/login",
             method = "POST",
             bodyJson = payload,
             bearerToken = null
         ) { response ->
+            handleAuthResponse(appContext, response, loginId, callback)
+        }
+    }
+
+    /**
+     * Customer self-registration via POST /api/auth/customer-register (status='pending').
+     */
+    fun registerCustomer(
+        context: Context,
+        name: String,
+        phone: String,
+        password: String,
+        callback: (AuthResult) -> Unit
+    ) {
+        val appContext = context.applicationContext
+        val payload = JSONObject().apply {
+            put("name", name)
+            put("phone", phone)
+            put("password", password)
+        }
+
+        executeJsonRequest(
+            context = appContext,
+            path = "/api/auth/customer-register",
+            method = "POST",
+            bodyJson = payload,
+            bearerToken = null
+        ) { response ->
+            handleAuthResponse(appContext, response, phone, callback)
+        }
+    }
+
+    /**
+     * Fetches current user status from MongoDB via GET /api/auth/me.
+     */
+    fun refreshCurrentUser(
+        context: Context,
+        callback: (AuthResult) -> Unit
+    ) {
+        val appContext = context.applicationContext
+        val token = getToken(appContext)
+        if (token.isNullOrBlank()) {
+            callback(AuthResult.Failure("Session expired. Please login again.", isNetworkError = false))
+            return
+        }
+
+        executeJsonRequest(
+            context = appContext,
+            path = "/api/auth/me",
+            method = "GET",
+            bodyJson = null,
+            bearerToken = token
+        ) { response ->
             when (response) {
                 is ApiResponse.Success -> {
-                    val token = response.json.optString("token", "")
                     val userObj = response.json.optJSONObject("user")
-                    val ownerLoginId = userObj?.optString("loginId", loginId) ?: loginId
-                    val ownerName = userObj?.optString("name", "Owner") ?: "Owner"
-                    val shopName = userObj?.optString("shopName", "Raj Gold Connect") ?: "Raj Gold Connect"
-                    saveSession(appContext, token, ownerLoginId, ownerName, shopName)
-                    callback(LoginResult.Success(ownerLoginId, ownerName))
+                    if (userObj != null) {
+                        val authUser = parseAuthUser(userObj, "")
+                        saveSession(appContext, token, authUser, userObj.optString("shopName", "Raj Gold Connect"))
+                        callback(AuthResult.Success(authUser))
+                    } else {
+                        callback(AuthResult.Failure("Invalid user response.", isNetworkError = false))
+                    }
                 }
 
                 is ApiResponse.Failure -> {
-                    callback(LoginResult.Failure(response.message, response.isNetworkError))
+                    callback(AuthResult.Failure(response.message, response.isNetworkError))
                 }
             }
         }
+    }
+
+    private fun handleAuthResponse(
+        appContext: Context,
+        response: ApiResponse,
+        fallbackLoginId: String,
+        callback: (AuthResult) -> Unit
+    ) {
+        when (response) {
+            is ApiResponse.Success -> {
+                val token = response.json.optString("token", "")
+                val userObj = response.json.optJSONObject("user")
+                val authUser = if (userObj != null) {
+                    parseAuthUser(userObj, fallbackLoginId)
+                } else {
+                    AuthUser(fallbackLoginId, "User", fallbackLoginId, "customer", "pending")
+                }
+                val shopName = userObj?.optString("shopName", "Raj Gold Connect") ?: "Raj Gold Connect"
+                saveSession(appContext, token, authUser, shopName)
+                callback(AuthResult.Success(authUser))
+            }
+
+            is ApiResponse.Failure -> {
+                callback(AuthResult.Failure(response.message, response.isNetworkError))
+            }
+        }
+    }
+
+    private fun parseAuthUser(userObj: JSONObject, fallbackLoginId: String): AuthUser {
+        return AuthUser(
+            loginId = userObj.optString("loginId", fallbackLoginId),
+            name = userObj.optString("name", "User"),
+            phone = userObj.optString("phone", fallbackLoginId),
+            role = userObj.optString("role", "customer"),
+            status = userObj.optString("status", "pending")
+        )
     }
 
     fun executeJsonRequest(
@@ -181,15 +297,17 @@ object OwnerAuthClient {
     private fun saveSession(
         context: Context,
         token: String,
-        loginId: String,
-        name: String,
+        user: AuthUser,
         shopName: String
     ) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_TOKEN, token)
-            .putString(KEY_LOGIN_ID, loginId)
-            .putString(KEY_OWNER_NAME, name)
+            .putString(KEY_LOGIN_ID, user.loginId)
+            .putString(KEY_USER_NAME, user.name)
+            .putString(KEY_USER_PHONE, user.phone)
+            .putString(KEY_USER_ROLE, user.role)
+            .putString(KEY_USER_STATUS, user.status)
             .putString(KEY_SHOP_NAME, shopName)
             .apply()
     }

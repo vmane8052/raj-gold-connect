@@ -15,7 +15,8 @@ import com.example.myapplication.databinding.FragmentCustomerListBinding
 import com.example.myapplication.databinding.ItemCustomerBinding
 
 /**
- * Customers tab fragment with real-time search and one-tap Active / Inactive status toggle.
+ * Customers tab fragment with real-time search and one-tap Active / Inactive toggle
+ * synced directly with MongoDB Atlas.
  */
 class CustomerListFragment : Fragment() {
 
@@ -77,8 +78,16 @@ class CustomerListFragment : Fragment() {
 
     private fun reloadCustomers() {
         val ctx = context ?: return
-        allCustomers = CustomerStore.getCustomers(ctx)
-        applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
+        CustomerApiClient.fetchCustomers(ctx) { list, _ ->
+            if (!isAdded || _binding == null) return@fetchCustomers
+            if (list != null) {
+                allCustomers = list
+                applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
+            } else {
+                allCustomers = CustomerStore.getCustomers(ctx)
+                applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
+            }
+        }
     }
 
     private fun applyFilter(query: String) {
@@ -96,16 +105,22 @@ class CustomerListFragment : Fragment() {
 
     private fun toggleStatus(customer: CustomerStore.Customer) {
         val ctx = context ?: return
-        val updated = CustomerStore.toggleCustomerStatus(ctx, customer.id) ?: return
-        val statusLabel = getString(
-            if (updated.isActive) R.string.status_active else R.string.status_inactive
-        )
-        Toast.makeText(
-            ctx,
-            getString(R.string.msg_customer_status_updated, updated.name, statusLabel),
-            Toast.LENGTH_SHORT
-        ).show()
-        reloadCustomers()
+        CustomerApiClient.toggleCustomerStatus(ctx, customer.id) { updated, err ->
+            if (!isAdded || _binding == null) return@toggleCustomerStatus
+            if (updated != null) {
+                val statusLabel = getString(
+                    if (updated.isActive) R.string.status_active else R.string.status_inactive
+                )
+                Toast.makeText(
+                    ctx,
+                    getString(R.string.msg_customer_status_updated, updated.name, statusLabel),
+                    Toast.LENGTH_SHORT
+                ).show()
+                reloadCustomers()
+            } else {
+                Toast.makeText(ctx, err ?: "Failed to update status", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun showCustomerDetailsDialog(customer: CustomerStore.Customer) {

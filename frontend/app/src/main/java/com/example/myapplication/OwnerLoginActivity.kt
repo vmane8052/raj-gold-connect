@@ -13,8 +13,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.databinding.ActivityOwnerLoginBinding
 
 /**
- * Owner authentication screen for Raj Gold Connect.
- * Authenticates Login ID & Password against the Node.js + MongoDB Atlas `user` collection.
+ * Unified Login screen for both Owner (admin) and Customers.
+ * Routes Owner -> OwnerDashboard, Pending Customer -> PendingApproval,
+ * and Approved Active Customer -> CustomerDashboard.
  */
 class OwnerLoginActivity : AppCompatActivity() {
 
@@ -40,7 +41,7 @@ class OwnerLoginActivity : AppCompatActivity() {
 
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                attemptOwnerLogin()
+                attemptLogin()
                 true
             } else {
                 false
@@ -48,11 +49,15 @@ class OwnerLoginActivity : AppCompatActivity() {
         }
 
         binding.btnLogin.setOnClickListener {
-            attemptOwnerLogin()
+            attemptLogin()
         }
 
         binding.tvForgotPassword.setOnClickListener {
             showForgotPasswordDialog()
+        }
+
+        binding.tvRegisterLink.setOnClickListener {
+            startActivity(Intent(this, CustomerSignupActivity::class.java))
         }
     }
 
@@ -73,7 +78,7 @@ class OwnerLoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun attemptOwnerLogin() {
+    private fun attemptLogin() {
         if (isLoggingIn) return
 
         val loginId = binding.etLoginId.text.toString().trim()
@@ -93,23 +98,58 @@ class OwnerLoginActivity : AppCompatActivity() {
 
         setLoadingState(true)
 
-        OwnerAuthClient.loginOwner(this, loginId, password) { result ->
-            if (isFinishing || isDestroyed) return@loginOwner
+        OwnerAuthClient.login(this, loginId, password) { result ->
+            if (isFinishing || isDestroyed) return@login
             setLoadingState(false)
 
             when (result) {
-                is OwnerAuthClient.LoginResult.Success -> {
-                    startActivity(Intent(this, OwnerDashboardActivity::class.java))
-                    finish()
-                }
+                is OwnerAuthClient.AuthResult.Success -> routeAuthenticatedUser(result.user)
 
-                is OwnerAuthClient.LoginResult.Failure -> {
+                is OwnerAuthClient.AuthResult.Failure -> {
                     if (result.isNetworkError) {
                         showServerConnectionDialog()
                     } else {
                         Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
                     }
                 }
+            }
+        }
+    }
+
+    private fun routeAuthenticatedUser(user: OwnerAuthClient.AuthUser) {
+        if (user.role == "owner") {
+            startActivity(Intent(this, OwnerDashboardActivity::class.java))
+            finish()
+            return
+        }
+
+        when (user.status) {
+            "active" -> {
+                startActivity(Intent(this, CustomerDashboardActivity::class.java))
+                finish()
+            }
+
+            "pending" -> {
+                startActivity(Intent(this, PendingApprovalActivity::class.java))
+                finish()
+            }
+
+            "inactive" -> {
+                OwnerAuthClient.clearSession(this)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.account_inactive_title)
+                    .setMessage(R.string.account_inactive_message)
+                    .setPositiveButton(R.string.ok, null)
+                    .show()
+            }
+
+            else -> {
+                OwnerAuthClient.clearSession(this)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.account_rejected_title)
+                    .setMessage(R.string.account_rejected_message)
+                    .setPositiveButton(R.string.ok, null)
+                    .show()
             }
         }
     }
