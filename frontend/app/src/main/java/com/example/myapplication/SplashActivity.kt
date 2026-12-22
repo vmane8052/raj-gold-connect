@@ -8,8 +8,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.databinding.ActivitySplashBinding
 
 /**
- * Entry splash screen for Raj Gold Connect featuring the RG Crown brand mark
- * and molten gold crucible artwork before transitioning to Owner Login.
+ * Entry splash screen for Raj Gold Connect.
+ * Automatically restores logged-in Owner or Customer sessions without asking for login again.
  */
 class SplashActivity : AppCompatActivity() {
 
@@ -18,7 +18,7 @@ class SplashActivity : AppCompatActivity() {
     private var hasNavigated = false
 
     private val navigateRunnable = Runnable {
-        openOwnerLogin()
+        routeNextScreen()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +34,7 @@ class SplashActivity : AppCompatActivity() {
         playEntranceAnimation()
 
         binding.splashRoot.setOnClickListener {
-            openOwnerLogin()
+            routeNextScreen()
         }
 
         navigationHandler.postDelayed(navigateRunnable, SPLASH_DELAY_MS)
@@ -50,12 +50,58 @@ class SplashActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun openOwnerLogin() {
+    private fun routeNextScreen() {
         if (hasNavigated || isFinishing || isDestroyed) return
         hasNavigated = true
         navigationHandler.removeCallbacks(navigateRunnable)
 
-        startActivity(Intent(this, OwnerLoginActivity::class.java))
+        if (!OwnerAuthClient.isLoggedIn(this)) {
+            openAndFinish(OwnerLoginActivity::class.java)
+            return
+        }
+
+        val cachedRole = OwnerAuthClient.getUserRole(this)
+        val cachedStatus = OwnerAuthClient.getUserStatus(this)
+
+        if (cachedRole == "owner") {
+            openAndFinish(OwnerDashboardActivity::class.java)
+            return
+        }
+
+        // For customers, verify latest approval/active status with server; fallback cleanly if offline.
+        OwnerAuthClient.refreshCurrentUser(this) { result ->
+            if (isFinishing || isDestroyed) return@refreshCurrentUser
+            when (result) {
+                is OwnerAuthClient.AuthResult.Success -> {
+                    when (result.user.status) {
+                        "active" -> openAndFinish(CustomerDashboardActivity::class.java)
+                        "pending" -> openAndFinish(PendingApprovalActivity::class.java)
+                        else -> {
+                            OwnerAuthClient.clearSession(this)
+                            openAndFinish(OwnerLoginActivity::class.java)
+                        }
+                    }
+                }
+
+                is OwnerAuthClient.AuthResult.Failure -> {
+                    if (result.isNetworkError) {
+                        when (cachedStatus) {
+                            "active" -> openAndFinish(CustomerDashboardActivity::class.java)
+                            "pending" -> openAndFinish(PendingApprovalActivity::class.java)
+                            else -> openAndFinish(OwnerLoginActivity::class.java)
+                        }
+                    } else {
+                        OwnerAuthClient.clearSession(this)
+                        openAndFinish(OwnerLoginActivity::class.java)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openAndFinish(target: Class<out AppCompatActivity>) {
+        if (isFinishing || isDestroyed) return
+        startActivity(Intent(this, target))
         finish()
     }
 
@@ -65,6 +111,6 @@ class SplashActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val SPLASH_DELAY_MS = 2200L
+        private const val SPLASH_DELAY_MS = 1600L
     }
 }

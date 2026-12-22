@@ -72,6 +72,18 @@ object OwnerAuthClient {
             ?.takeIf { it.isNotBlank() }
     }
 
+    fun isLoggedIn(context: Context): Boolean = getToken(context) != null
+
+    fun getUserRole(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_USER_ROLE, "") ?: ""
+    }
+
+    fun getUserStatus(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_USER_STATUS, "") ?: ""
+    }
+
     fun getUserName(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_USER_NAME, "Customer") ?: "Customer"
@@ -185,6 +197,77 @@ object OwnerAuthClient {
                 is ApiResponse.Failure -> {
                     callback(AuthResult.Failure(response.message, response.isNetworkError))
                 }
+            }
+        }
+    }
+
+    fun updateProfile(
+        context: Context,
+        name: String,
+        phone: String,
+        callback: (AuthResult) -> Unit
+    ) {
+        val appContext = context.applicationContext
+        val token = getToken(appContext)
+        if (token.isNullOrBlank()) {
+            callback(AuthResult.Failure("Session expired. Please login again.", isNetworkError = false))
+            return
+        }
+        val payload = JSONObject().apply {
+            put("name", name)
+            put("phone", phone)
+        }
+        executeJsonRequest(
+            context = appContext,
+            path = "/api/auth/profile",
+            method = "PATCH",
+            bodyJson = payload,
+            bearerToken = token
+        ) { response ->
+            when (response) {
+                is ApiResponse.Success -> {
+                    val userObj = response.json.optJSONObject("user")
+                    val authUser = if (userObj != null) {
+                        parseAuthUser(userObj, phone)
+                    } else {
+                        AuthUser(phone, name, phone, getUserRole(appContext), getUserStatus(appContext))
+                    }
+                    val shopName = userObj?.optString("shopName", "Raj Gold Connect") ?: "Raj Gold Connect"
+                    saveSession(appContext, token, authUser, shopName)
+                    callback(AuthResult.Success(authUser))
+                }
+
+                is ApiResponse.Failure -> callback(AuthResult.Failure(response.message, response.isNetworkError))
+            }
+        }
+    }
+
+    fun changePassword(
+        context: Context,
+        currentPassword: String,
+        newPassword: String,
+        callback: (Boolean, String?) -> Unit
+    ) {
+        val appContext = context.applicationContext
+        val token = getToken(appContext)
+        if (token.isNullOrBlank()) {
+            callback(false, "Session expired. Please login again.")
+            return
+        }
+        val payload = JSONObject().apply {
+            put("currentPassword", currentPassword)
+            put("newPassword", newPassword)
+        }
+        executeJsonRequest(
+            context = appContext,
+            path = "/api/auth/change-password",
+            method = "POST",
+            bodyJson = payload,
+            bearerToken = token
+        ) { response ->
+            when (response) {
+                is ApiResponse.Success -> callback(true, null)
+                is ApiResponse.Failure -> callback(false, response.message)
             }
         }
     }

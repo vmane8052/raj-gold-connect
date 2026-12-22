@@ -162,4 +162,22 @@
     <string name="account_rejected_title">Request Rejected</string>
     <string name="account_rejected_message">Your registration request was rejected by the shop owner.</string>
     <string name="still_pending_message">Your request is still pending approval.</string>
+
+    <!-- Customer Details, Notifications, Profile & Change Password -->
+    <string name="title_gold_rate_details">Gold Rate Details</string>
+    <string name="title_silver_rate_details">Silver Rate Details</string>
+    <string name="btn_sending">Sending…</string>
+    <string name="empty_notifications">No notifications yet</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="change_password">Change Password</string>
+    <string name="title_change_password">Change Password</string>
+    <string name="hint_current_password">Current Password</string>
+    <string name="hint_new_password">New Password</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="btn_update_password">Update Password</string>
+    <string name="btn_updating">Updating…</string>
+    <string name="error_password_mismatch">New password and Confirm password do not match</string>
+    <string name="msg_password_updated">Password updated successfully</string>
+    <string name="msg_profile_updated">Profile updated successfully</string>
+    <string name="save">Save</string>
 </resources>

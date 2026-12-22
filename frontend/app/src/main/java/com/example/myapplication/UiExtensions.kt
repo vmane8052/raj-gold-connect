@@ -128,6 +128,7 @@ fun AppCompatActivity.showSharedOwnerMenu() {
         getString(R.string.menu_rate_history),
         getString(R.string.menu_send_notification),
         getString(R.string.menu_whatsapp_share),
+        getString(R.string.change_password),
         getString(R.string.menu_logout)
     )
     AlertDialog.Builder(this)
@@ -141,7 +142,8 @@ fun AppCompatActivity.showSharedOwnerMenu() {
                 4 -> openOwnerTab(OwnerNavTab.REPORT)
                 5 -> startActivity(Intent(this, SendNotificationActivity::class.java))
                 6 -> openOwnerTab(OwnerNavTab.SHARE)
-                7 -> {
+                7 -> startActivity(Intent(this, ChangePasswordActivity::class.java))
+                8 -> {
                     OwnerAuthClient.clearSession(this)
                     val intent = Intent(this, OwnerLoginActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

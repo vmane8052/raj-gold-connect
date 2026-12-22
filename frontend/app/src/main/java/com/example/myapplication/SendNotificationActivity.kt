@@ -6,11 +6,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.databinding.ActivitySendNotificationBinding
 
 /**
- * Screen for the Owner to broadcast rate alerts or custom messages to approved customers.
+ * Screen for the Owner to broadcast rate alerts or custom messages
+ * saved in MongoDB Atlas `notifications` collection and delivered to customers.
  */
 class SendNotificationActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySendNotificationBinding
+    private var isSending = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +39,8 @@ class SendNotificationActivity : AppCompatActivity() {
     }
 
     private fun submitNotification() {
+        if (isSending) return
+
         val title = binding.etMessageTitle.text.toString().trim()
         val content = binding.etMessageContent.text.toString().trim()
 
@@ -51,12 +55,35 @@ class SendNotificationActivity : AppCompatActivity() {
             return
         }
 
-        val activeCount = CustomerStore.getActiveCustomerCount(this)
-        Toast.makeText(
-            this,
-            getString(R.string.msg_notification_sent, activeCount),
-            Toast.LENGTH_LONG
-        ).show()
-        finish()
+        setSendingState(true)
+
+        NotificationApiClient.sendNotification(
+            context = this,
+            title = title,
+            message = content,
+            sendToAll = binding.cbSendToAll.isChecked
+        ) { ok, activeCount, err ->
+            if (isFinishing || isDestroyed) return@sendNotification
+            setSendingState(false)
+
+            if (ok) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.msg_notification_sent, activeCount),
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+            } else {
+                Toast.makeText(this, err ?: "Failed to send notification", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun setSendingState(sending: Boolean) {
+        isSending = sending
+        binding.btnSendNotification.isEnabled = !sending
+        binding.btnSendNotification.text = getString(
+            if (sending) R.string.btn_sending else R.string.btn_send_notification
+        )
     }
 }

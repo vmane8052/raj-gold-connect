@@ -10,6 +10,7 @@ const { ensureInitialRatesSeeded } = require('./seed/seedRates');
 const authRoutes = require('./routes/authRoutes');
 const rateRoutes = require('./routes/rateRoutes');
 const customerRoutes = require('./routes/customerRoutes');
+const { router: notificationRoutes, ensureInitialNotificationsSeeded } = require('./routes/notificationRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -21,6 +22,7 @@ async function ensureInitialized() {
       await connectDatabase();
       await ensureMainOwnerSeeded();
       await ensureInitialRatesSeeded();
+      await ensureInitialNotificationsSeeded();
     })().catch((err) => {
       initPromise = null;
       throw err;
@@ -64,6 +66,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/rates', rateRoutes);
 app.use('/api/customers', customerRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 if (require.main === module) {
   ensureInitialized()

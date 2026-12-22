@@ -198,6 +198,77 @@ router.get('/owner-profile', requireOwnerAuth, async (req, res) => {
 });
 
 /**
+ * POST /api/auth/change-password
+ * Updates password for any authenticated user (Owner or Customer).
+ */
+router.post('/change-password', verifyAuthToken, async (req, res) => {
+  try {
+    const currentPassword = typeof req.body.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword = typeof req.body.newPassword === 'string' ? req.body.newPassword : '';
+
+    if (!currentPassword || newPassword.length < 4) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and new password (min 4 chars) are required.'
+      });
+    }
+
+    const user = await User.findById(req.authUser.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    return res.json({ success: true, message: 'Password updated successfully.' });
+  } catch (error) {
+    console.error('Change password error:', error);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+});
+
+/**
+ * PATCH /api/auth/profile
+ * Updates authenticated user's name and phone number.
+ */
+router.patch('/profile', verifyAuthToken, async (req, res) => {
+  try {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
+
+    if (name.length < 2) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid full name.' });
+    }
+
+    const user = await User.findById(req.authUser.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    user.name = name;
+    if (phone.length > 0) {
+      user.phone = phone;
+    }
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: user.toJSON()
+    });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+});
+
+/**
  * POST /api/auth/owner-change-password
  */
 router.post('/owner-change-password', requireOwnerAuth, async (req, res) => {

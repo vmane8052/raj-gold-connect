@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -32,6 +33,17 @@ class CustomerHomeFragment : Fragment() {
             (activity as? CustomerDashboardActivity)?.selectTab(
                 CustomerDashboardActivity.CustomerTab.NOTIFICATIONS
             )
+        }
+
+        val openGoldDetails = View.OnClickListener {
+            startActivity(Intent(requireContext(), GoldRateDetailsActivity::class.java))
+        }
+        binding.cardGold24k.setOnClickListener(openGoldDetails)
+        binding.cardGold22k.setOnClickListener(openGoldDetails)
+        binding.cardGold18k.setOnClickListener(openGoldDetails)
+
+        binding.cardSilver999.setOnClickListener {
+            startActivity(Intent(requireContext(), SilverRateDetailsActivity::class.java))
         }
     }
 
