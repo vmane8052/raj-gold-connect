@@ -25,7 +25,6 @@ object RateStore {
 
     private const val DEFAULT_GOLD_24K = 67500L
     private const val DEFAULT_SILVER = 92000L
-    private const val DEFAULT_DATE = "19/12/2026"
     private const val DEFAULT_LAST_UPDATED = "Today : 09:00 AM"
 
     data class Snapshot(
@@ -46,13 +45,18 @@ object RateStore {
         val ratePerKg: Long
     )
 
+    fun todayDateString(): String {
+        return SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date())
+    }
+
     fun getSnapshot(context: Context): Snapshot {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val today = todayDateString()
         return Snapshot(
             gold24k = prefs.getLong(KEY_GOLD_24K, DEFAULT_GOLD_24K),
             silverRate = prefs.getLong(KEY_SILVER_RATE, DEFAULT_SILVER),
-            goldDate = prefs.getString(KEY_GOLD_DATE, DEFAULT_DATE) ?: DEFAULT_DATE,
-            silverDate = prefs.getString(KEY_SILVER_DATE, DEFAULT_DATE) ?: DEFAULT_DATE,
+            goldDate = prefs.getString(KEY_GOLD_DATE, today) ?: today,
+            silverDate = prefs.getString(KEY_SILVER_DATE, today) ?: today,
             lastUpdated = prefs.getString(KEY_LAST_UPDATED, DEFAULT_LAST_UPDATED) ?: DEFAULT_LAST_UPDATED
         )
     }
@@ -111,29 +115,24 @@ object RateStore {
         silverHistory: List<SilverHistoryEntry>
     ) {
         val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        editor.putString(KEY_GOLD_HISTORY, serializeGoldHistory(goldHistory))
         if (goldHistory.isNotEmpty()) {
             val latest = goldHistory.first()
             editor.putLong(KEY_GOLD_24K, latest.rate24k)
                 .putString(KEY_GOLD_DATE, latest.date)
-                .putString(KEY_GOLD_HISTORY, serializeGoldHistory(goldHistory))
         }
+        editor.putString(KEY_SILVER_HISTORY, serializeSilverHistory(silverHistory))
         if (silverHistory.isNotEmpty()) {
             val latestSilver = silverHistory.first()
             editor.putLong(KEY_SILVER_RATE, latestSilver.ratePerKg)
                 .putString(KEY_SILVER_DATE, latestSilver.date)
-                .putString(KEY_SILVER_HISTORY, serializeSilverHistory(silverHistory))
         }
         editor.apply()
     }
 
     fun getGoldHistory(context: Context): List<GoldHistoryEntry> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = prefs.getString(KEY_GOLD_HISTORY, null)
-        if (raw == null) {
-            val defaults = defaultGoldHistory()
-            prefs.edit().putString(KEY_GOLD_HISTORY, serializeGoldHistory(defaults)).apply()
-            return defaults
-        }
+        val raw = prefs.getString(KEY_GOLD_HISTORY, null) ?: return emptyList()
         val list = mutableListOf<GoldHistoryEntry>()
         val array = JSONArray(raw)
         for (i in 0 until array.length()) {
@@ -150,12 +149,7 @@ object RateStore {
 
     fun getSilverHistory(context: Context): List<SilverHistoryEntry> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = prefs.getString(KEY_SILVER_HISTORY, null)
-        if (raw == null) {
-            val defaults = defaultSilverHistory()
-            prefs.edit().putString(KEY_SILVER_HISTORY, serializeSilverHistory(defaults)).apply()
-            return defaults
-        }
+        val raw = prefs.getString(KEY_SILVER_HISTORY, null) ?: return emptyList()
         val list = mutableListOf<SilverHistoryEntry>()
         val array = JSONArray(raw)
         for (i in 0 until array.length()) {
@@ -200,20 +194,6 @@ object RateStore {
         }
         return array.toString()
     }
-
-    private fun defaultGoldHistory(): List<GoldHistoryEntry> = listOf(
-        GoldHistoryEntry("19/12/2026", 67500L),
-        GoldHistoryEntry("18/12/2026", 66800L),
-        GoldHistoryEntry("17/12/2026", 66200L),
-        GoldHistoryEntry("16/12/2026", 65900L)
-    )
-
-    private fun defaultSilverHistory(): List<SilverHistoryEntry> = listOf(
-        SilverHistoryEntry("19/12/2026", 92000L),
-        SilverHistoryEntry("18/12/2026", 91200L),
-        SilverHistoryEntry("17/12/2026", 90700L),
-        SilverHistoryEntry("16/12/2026", 91000L)
-    )
 
     private fun formatUpdatedNow(): String {
         val timeText = SimpleDateFormat("hh:mm a", Locale.US).format(Date())

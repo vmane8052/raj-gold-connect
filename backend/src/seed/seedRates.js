@@ -23,27 +23,24 @@ function parseDateToSortKey(dateStr) {
   return year * 10000 + month * 100 + day;
 }
 
+function getTodayIstDateString() {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
 async function ensureInitialRatesSeeded() {
+  const todayDate = getTodayIstDateString();
+  const sortKey = parseDateToSortKey(todayDate);
+
   const goldCount = await GoldRate.countDocuments();
   if (goldCount === 0) {
-    await GoldRate.insertMany([
-      { date: '19/12/2026', sortKey: 20261219, rate24k: 67500 },
-      { date: '18/12/2026', sortKey: 20261218, rate24k: 66800 },
-      { date: '17/12/2026', sortKey: 20261217, rate24k: 66200 },
-      { date: '16/12/2026', sortKey: 20261216, rate24k: 65900 }
-    ]);
-    console.log("Seeded initial entries in 'gold_rates' collection.");
+    await GoldRate.create({ date: todayDate, sortKey, rate24k: 67500 });
+    console.log(`Seeded initial entry in 'gold_rates' collection for ${todayDate}.`);
   }
 
   const silverCount = await SilverRate.countDocuments();
   if (silverCount === 0) {
-    await SilverRate.insertMany([
-      { date: '19/12/2026', sortKey: 20261219, ratePerKg: 92000 },
-      { date: '18/12/2026', sortKey: 20261218, ratePerKg: 91200 },
-      { date: '17/12/2026', sortKey: 20261217, ratePerKg: 90700 },
-      { date: '16/12/2026', sortKey: 20261216, ratePerKg: 91000 }
-    ]);
-    console.log("Seeded initial entries in 'silver_rates' collection.");
+    await SilverRate.create({ date: todayDate, sortKey, ratePerKg: 92000 });
+    console.log(`Seeded initial entry in 'silver_rates' collection for ${todayDate}.`);
   }
 }
 

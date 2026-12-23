@@ -105,7 +105,7 @@ object RateApiClient {
                     RateStore.saveGoldRates(
                         context = appContext,
                         rate24k = gold.optLong("rate24k", 67500L),
-                        rateDate = gold.optString("date", "19/12/2026"),
+                        rateDate = gold.optString("date", RateStore.todayDateString()),
                         lastUpdatedOverride = lastUpdated
                     )
                 }
@@ -113,7 +113,7 @@ object RateApiClient {
                     RateStore.saveSilverRate(
                         context = appContext,
                         silverRate = silver.optLong("ratePerKg", 92000L),
-                        rateDate = silver.optString("date", "19/12/2026"),
+                        rateDate = silver.optString("date", RateStore.todayDateString()),
                         lastUpdatedOverride = lastUpdated
                     )
                 }

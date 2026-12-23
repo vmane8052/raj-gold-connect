@@ -29,7 +29,7 @@ class GoldRateUpdateActivity : AppCompatActivity() {
     private fun loadCurrentRate() {
         val snapshot = RateStore.getSnapshot(this)
         binding.etRate24k.setText(RateStore.formatIndianNumber(snapshot.gold24k))
-        binding.tvRateDate.text = snapshot.goldDate
+        binding.tvRateDate.text = RateStore.todayDateString()
     }
 
     private fun setupListeners() {

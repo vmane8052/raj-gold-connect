@@ -177,10 +177,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
-                    android:text="19/12/2026"
                     android:textColor="@color/purple_text_dark"
                     android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="23/12/2026" />
             </LinearLayout>
 
             <!-- Save Rate Button -->

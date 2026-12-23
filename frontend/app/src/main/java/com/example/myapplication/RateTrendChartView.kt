@@ -57,7 +57,7 @@ class RateTrendChartView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (values.size < 2 || width <= 0 || height <= 0) return
+        if (values.isEmpty() || width <= 0 || height <= 0) return
 
         val density = resources.displayMetrics.density
         linePaint.strokeWidth = 3f * density
@@ -76,16 +76,19 @@ class RateTrendChartView @JvmOverloads constructor(
             canvas.drawLine(padH, y, width - padH, y, gridPaint)
         }
 
-        val minVal = values.minOrNull() ?: 0L
-        val maxVal = values.maxOrNull() ?: 1L
-        val span = (maxVal - minVal).coerceAtLeast(1L).toFloat()
+        val points = if (values.size == 1) {
+            listOf(PointF(padH + chartW * 0.5f, padTop + chartH * 0.45f))
+        } else {
+            val minVal = values.minOrNull() ?: 0L
+            val maxVal = values.maxOrNull() ?: 1L
+            val span = (maxVal - minVal).coerceAtLeast(1L).toFloat()
 
-        val points = values.mapIndexed { index, v ->
-            val x = padH + chartW * (index.toFloat() / (values.size - 1).toFloat())
-            val norm = (v - minVal).toFloat() / span
-            // Keep nodes inside 15%..85% of vertical area for a balanced curve
-            val y = padTop + chartH * (0.85f - norm * 0.70f)
-            PointF(x, y)
+            values.mapIndexed { index, v ->
+                val x = padH + chartW * (index.toFloat() / (values.size - 1).toFloat())
+                val norm = (v - minVal).toFloat() / span
+                val y = padTop + chartH * (0.85f - norm * 0.70f)
+                PointF(x, y)
+            }
         }
 
         linePath.reset()
