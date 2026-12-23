@@ -27,10 +27,10 @@ async function ensureInitialRatesSeeded() {
   const goldCount = await GoldRate.countDocuments();
   if (goldCount === 0) {
     await GoldRate.insertMany([
-      { date: '19/12/2026', sortKey: 20261219, rate24k: 67500, rate22k: 61800, rate18k: 50500 },
-      { date: '18/12/2026', sortKey: 20261218, rate24k: 66800, rate22k: 61200, rate18k: 49900 },
-      { date: '17/12/2026', sortKey: 20261217, rate24k: 66200, rate22k: 60700, rate18k: 49200 },
-      { date: '16/12/2026', sortKey: 20261216, rate24k: 65900, rate22k: 60100, rate18k: 48800 }
+      { date: '19/12/2026', sortKey: 20261219, rate24k: 67500 },
+      { date: '18/12/2026', sortKey: 20261218, rate24k: 66800 },
+      { date: '17/12/2026', sortKey: 20261217, rate24k: 66200 },
+      { date: '16/12/2026', sortKey: 20261216, rate24k: 65900 }
     ]);
     console.log("Seeded initial entries in 'gold_rates' collection.");
   }

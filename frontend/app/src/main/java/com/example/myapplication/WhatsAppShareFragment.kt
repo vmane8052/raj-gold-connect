@@ -68,9 +68,7 @@ class WhatsAppShareFragment : Fragment() {
     private fun bindRatePreview() {
         val ctx = context ?: return
         val snapshot = RateStore.getSnapshot(ctx)
-        binding.tvRate24kLine.text = "24K : ₹ ${RateStore.formatIndianNumber(snapshot.gold24k)} /gm"
-        binding.tvRate22kLine.text = "22K : ₹ ${RateStore.formatIndianNumber(snapshot.gold22k)} /gm"
-        binding.tvRate18kLine.text = "18K : ₹ ${RateStore.formatIndianNumber(snapshot.gold18k)} /gm"
+        binding.tvRate24kLine.text = "24K (99.50) : ₹ ${RateStore.formatIndianNumber(snapshot.gold24k)} /gm"
         binding.tvSilverLine.text = "Silver : ₹ ${RateStore.formatIndianNumber(snapshot.silverRate)} /kg"
     }
 
@@ -81,9 +79,7 @@ class WhatsAppShareFragment : Fragment() {
             appendLine("*RAJ GOLD CONNECT*")
             appendLine("आजचा सोन्याचा भाव (${snapshot.goldDate})")
             appendLine()
-            appendLine("24K : ₹ ${RateStore.formatIndianNumber(snapshot.gold24k)} /gm")
-            appendLine("22K : ₹ ${RateStore.formatIndianNumber(snapshot.gold22k)} /gm")
-            appendLine("18K : ₹ ${RateStore.formatIndianNumber(snapshot.gold18k)} /gm")
+            appendLine("24K (99.50) Gold : ₹ ${RateStore.formatIndianNumber(snapshot.gold24k)} /gm")
             append("Silver : ₹ ${RateStore.formatIndianNumber(snapshot.silverRate)} /kg")
         }
 

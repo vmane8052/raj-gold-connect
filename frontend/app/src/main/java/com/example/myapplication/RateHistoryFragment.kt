@@ -103,22 +103,22 @@ class RateHistoryFragment : Fragment() {
         val ctx = context ?: return
         binding.tvCol1.text = getString(R.string.col_date)
         binding.tvCol2.text = getString(R.string.col_24k)
-        binding.tvCol3.text = getString(R.string.col_22k)
-        binding.tvCol4.text = getString(R.string.col_18k)
-        binding.tvCol4.visibility = View.VISIBLE
+        binding.tvCol3.text = getString(R.string.col_change)
+        binding.tvCol4.visibility = View.GONE
 
         val history = RateStore.getGoldHistory(ctx)
         binding.tableRowsContainer.removeAllViews()
 
         history.forEachIndexed { index, entry ->
+            val previous = history.getOrNull(index + 1)?.rate24k
+            val changeText = formatChange(entry.rate24k, previous)
             addTableRow(
                 cells = listOf(
                     entry.date,
-                    RateStore.formatIndianNumber(entry.rate24k),
-                    RateStore.formatIndianNumber(entry.rate22k),
-                    RateStore.formatIndianNumber(entry.rate18k)
+                    "₹ ${RateStore.formatIndianNumber(entry.rate24k)}",
+                    changeText
                 ),
-                weights = listOf(1.35f, 1f, 1f, 1f),
+                weights = listOf(1.35f, 1.15f, 1f),
                 isLast = index == history.lastIndex
             )
         }
@@ -143,23 +143,14 @@ class RateHistoryFragment : Fragment() {
 
         history.forEachIndexed { index, entry ->
             val previous = history.getOrNull(index + 1)?.ratePerKg
-            val changeText = if (previous == null) {
-                "—"
-            } else {
-                val diff = entry.ratePerKg - previous
-                when {
-                    diff > 0 -> "+ ₹${RateStore.formatIndianNumber(diff)}"
-                    diff < 0 -> "- ₹${RateStore.formatIndianNumber(-diff)}"
-                    else -> "₹0"
-                }
-            }
+            val changeText = formatChange(entry.ratePerKg, previous)
             addTableRow(
                 cells = listOf(
                     entry.date,
                     "₹ ${RateStore.formatIndianNumber(entry.ratePerKg)}",
                     changeText
                 ),
-                weights = listOf(1.35f, 1f, 1f),
+                weights = listOf(1.35f, 1.15f, 1f),
                 isLast = index == history.lastIndex
             )
         }
@@ -170,6 +161,16 @@ class RateHistoryFragment : Fragment() {
         )
         binding.viewLegendDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.purple_icon))
         binding.tvLegendLabel.setText(R.string.legend_silver_kg)
+    }
+
+    private fun formatChange(current: Long, previous: Long?): String {
+        if (previous == null) return "—"
+        val diff = current - previous
+        return when {
+            diff > 0 -> "+ ₹${RateStore.formatIndianNumber(diff)}"
+            diff < 0 -> "- ₹${RateStore.formatIndianNumber(-diff)}"
+            else -> "₹0"
+        }
     }
 
     private fun addTableRow(cells: List<String>, weights: List<Float>, isLast: Boolean) {

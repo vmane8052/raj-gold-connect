@@ -18,6 +18,8 @@ class OwnerDashboardFragment : Fragment() {
 
     private var _binding: FragmentOwnerDashboardBinding? = null
     private val binding get() = _binding!!
+    private var lastPendingCount = 0
+    private var lastTotalCount = 0
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +60,8 @@ class OwnerDashboardFragment : Fragment() {
         }
         CustomerApiClient.fetchSummary(ctx) { summary ->
             if (summary != null && isAdded && _binding != null) {
+                lastPendingCount = summary.pendingCount
+                lastTotalCount = summary.totalCount
                 binding.tvPendingCount.text = "(${summary.pendingCount})"
                 binding.tvTotalCount.text = "(${summary.totalCount})"
             }
@@ -70,8 +74,8 @@ class OwnerDashboardFragment : Fragment() {
         val rupee = getString(R.string.currency_rupee)
         binding.tvGoldRateValue.text = "$rupee ${RateStore.formatIndianNumber(snapshot.gold24k)}"
         binding.tvSilverRateValue.text = "$rupee ${RateStore.formatIndianNumber(snapshot.silverRate)}"
-        binding.tvPendingCount.text = "(${CustomerStore.getPendingCount(ctx)})"
-        binding.tvTotalCount.text = "(${CustomerStore.getTotalCustomerCount(ctx)})"
+        binding.tvPendingCount.text = "($lastPendingCount)"
+        binding.tvTotalCount.text = "($lastTotalCount)"
         binding.tvLastUpdatedValue.text = snapshot.lastUpdated
     }
 

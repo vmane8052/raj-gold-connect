@@ -6,8 +6,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.databinding.ActivityGoldRateUpdateBinding
 
 /**
- * Screen for the Owner to update daily 24K, 22K, and 18K Gold rates
- * and persist them to MongoDB Atlas via the Render Node.js backend.
+ * Screen for the Owner to update daily 24K (99.50) Gold rate
+ * and persist it to MongoDB Atlas via the Render Node.js backend.
  */
 class GoldRateUpdateActivity : AppCompatActivity() {
 
@@ -22,15 +22,13 @@ class GoldRateUpdateActivity : AppCompatActivity() {
         configurePurpleHeaderScreen(binding.topBar, binding.scrollGoldRate)
         binding.tvHeaderTitle.applyGoldGradient()
 
-        loadCurrentRates()
+        loadCurrentRate()
         setupListeners()
     }
 
-    private fun loadCurrentRates() {
+    private fun loadCurrentRate() {
         val snapshot = RateStore.getSnapshot(this)
         binding.etRate24k.setText(RateStore.formatIndianNumber(snapshot.gold24k))
-        binding.etRate22k.setText(RateStore.formatIndianNumber(snapshot.gold22k))
-        binding.etRate18k.setText(RateStore.formatIndianNumber(snapshot.gold18k))
         binding.tvRateDate.text = snapshot.goldDate
     }
 
@@ -46,23 +44,21 @@ class GoldRateUpdateActivity : AppCompatActivity() {
         }
 
         binding.btnSaveGoldRate.setOnClickListener {
-            saveGoldRates()
+            saveGoldRate()
         }
     }
 
-    private fun saveGoldRates() {
+    private fun saveGoldRate() {
         if (isSaving) return
 
         val invalidMessage = getString(R.string.error_invalid_rate)
         val rate24k = binding.etRate24k.parsePositiveRateOrError(invalidMessage) ?: return
-        val rate22k = binding.etRate22k.parsePositiveRateOrError(invalidMessage) ?: return
-        val rate18k = binding.etRate18k.parsePositiveRateOrError(invalidMessage) ?: return
         val rateDate = binding.tvRateDate.text.toString()
 
         setSavingState(true)
 
-        RateApiClient.saveGoldRates(this, rate24k, rate22k, rate18k, rateDate) { result ->
-            if (isFinishing || isDestroyed) return@saveGoldRates
+        RateApiClient.saveGoldRate(this, rate24k, rateDate) { result ->
+            if (isFinishing || isDestroyed) return@saveGoldRate
             setSavingState(false)
 
             when (result) {

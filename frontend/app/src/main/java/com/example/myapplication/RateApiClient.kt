@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * Network API client for saving and fetching Gold & Silver rates
+ * Network API client for saving and fetching 24K (99.50) Gold & Silver rates
  * from the Node.js + MongoDB Atlas backend (`gold_rates` and `silver_rates` collections).
  */
 object RateApiClient {
@@ -14,11 +14,9 @@ object RateApiClient {
         data class Failure(val message: String) : SaveResult()
     }
 
-    fun saveGoldRates(
+    fun saveGoldRate(
         context: Context,
         rate24k: Long,
-        rate22k: Long,
-        rate18k: Long,
         rateDate: String,
         callback: (SaveResult) -> Unit
     ) {
@@ -31,8 +29,6 @@ object RateApiClient {
 
         val payload = JSONObject().apply {
             put("rate24k", rate24k)
-            put("rate22k", rate22k)
-            put("rate18k", rate18k)
             put("date", rateDate)
         }
 
@@ -46,7 +42,7 @@ object RateApiClient {
             when (response) {
                 is OwnerAuthClient.ApiResponse.Success -> {
                     val lastUpdated = response.json.optString("lastUpdated").takeIf { it.isNotBlank() }
-                    RateStore.saveGoldRates(appContext, rate24k, rate22k, rate18k, rateDate, lastUpdated)
+                    RateStore.saveGoldRates(appContext, rate24k, rateDate, lastUpdated)
                     callback(SaveResult.Success)
                 }
 
@@ -109,8 +105,6 @@ object RateApiClient {
                     RateStore.saveGoldRates(
                         context = appContext,
                         rate24k = gold.optLong("rate24k", 67500L),
-                        rate22k = gold.optLong("rate22k", 61800L),
-                        rate18k = gold.optLong("rate18k", 50500L),
                         rateDate = gold.optString("date", "19/12/2026"),
                         lastUpdatedOverride = lastUpdated
                     )
@@ -144,9 +138,7 @@ object RateApiClient {
                         goldList.add(
                             RateStore.GoldHistoryEntry(
                                 date = item.optString("date"),
-                                rate24k = item.optLong("rate24k"),
-                                rate22k = item.optLong("rate22k"),
-                                rate18k = item.optLong("rate18k")
+                                rate24k = item.optLong("rate24k")
                             )
                         )
                     }

@@ -106,28 +106,8 @@
                     android:id="@+id/tvRate24kLine"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="24K : ₹ 67,500 /gm"
-                    android:textColor="@color/gold_button_text"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRate22kLine"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="22K : ₹ 61,800 /gm"
-                    android:textColor="@color/gold_button_text"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRate18kLine"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="18K : ₹ 50,500 /gm"
+                    android:layout_marginTop="18dp"
+                    android:text="24K (99.50) : ₹ 67,500 /gm"
                     android:textColor="@color/gold_button_text"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -136,7 +116,7 @@
                     android:id="@+id/tvSilverLine"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:text="Silver : ₹ 92,000 /kg"
                     android:textColor="@color/gold_button_text"
                     android:textSize="19sp"

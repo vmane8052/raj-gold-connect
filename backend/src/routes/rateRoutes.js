@@ -72,23 +72,17 @@ router.get('/history', async (_req, res) => {
 
 /**
  * POST /api/rates/gold
- * Saves or updates daily 24K, 22K, and 18K Gold rates in MongoDB `gold_rates` collection.
+ * Saves or updates daily 24K (99.50) Gold rate in MongoDB `gold_rates` collection.
  */
 router.post('/gold', requireOwnerAuth, async (req, res) => {
   try {
     const rate24k = Number(req.body.rate24k);
-    const rate22k = Number(req.body.rate22k);
-    const rate18k = Number(req.body.rate18k);
     const date = typeof req.body.date === 'string' ? req.body.date.trim() : '';
 
-    if (
-      !Number.isFinite(rate24k) || rate24k <= 0 ||
-      !Number.isFinite(rate22k) || rate22k <= 0 ||
-      !Number.isFinite(rate18k) || rate18k <= 0
-    ) {
+    if (!Number.isFinite(rate24k) || rate24k <= 0) {
       return res.status(400).json({
         success: false,
-        message: 'Valid positive rates for 24K, 22K, and 18K gold are required.'
+        message: 'Valid positive rate for 24K (99.50) gold is required.'
       });
     }
 
@@ -107,9 +101,11 @@ router.post('/gold', requireOwnerAuth, async (req, res) => {
           date,
           sortKey,
           rate24k: Math.round(rate24k),
-          rate22k: Math.round(rate22k),
-          rate18k: Math.round(rate18k),
           updatedBy: req.ownerAuth.userId
+        },
+        $unset: {
+          rate22k: '',
+          rate18k: ''
         }
       },
       { upsert: true, new: true, runValidators: true }
@@ -117,13 +113,13 @@ router.post('/gold', requireOwnerAuth, async (req, res) => {
 
     return res.json({
       success: true,
-      message: 'Gold rates saved successfully.',
+      message: 'Gold rate saved successfully.',
       rate: saved.toJSON(),
       lastUpdated: formatIstTimestamp(saved.updatedAt)
     });
   } catch (error) {
     console.error('Save gold rate error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to save gold rates.' });
+    return res.status(500).json({ success: false, message: 'Failed to save gold rate.' });
   }
 });
 

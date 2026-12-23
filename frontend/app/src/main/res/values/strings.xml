@@ -33,23 +33,21 @@
     <string name="todays_silver_rate">Today\'s Silver Rate</string>
     <string name="unit_per_gm">/gm</string>
     <string name="unit_per_kg">/kg</string>
-    <string name="label_24k">(24K)</string>
+    <string name="label_24k">(24K 99.50)</string>
     <string name="currency_rupee">₹</string>
     <string name="pending_customers_label">Pending\nCustomers</string>
     <string name="total_customers_label">Total\nCustomers</string>
     <string name="last_updated">Last Updated</string>
     <string name="btn_update_rates">Update Rates</string>
     <string name="choose_rate_to_update">Choose Rate to Update</string>
-    <string name="option_update_gold">Update Gold Rate (24K / 22K / 18K)</string>
+    <string name="option_update_gold">Update Gold Rate (24K 99.50)</string>
     <string name="option_update_silver">Update Silver Rate</string>
     <string name="cancel">Cancel</string>
 
     <!-- Gold & Silver Rate Update -->
     <string name="title_gold_rate_update">Gold Rate Update</string>
     <string name="title_silver_rate_update">Silver Rate Update</string>
-    <string name="label_24k_gold_rate">24K Gold Rate</string>
-    <string name="label_22k_gold_rate">22K Gold Rate</string>
-    <string name="label_18k_gold_rate">18K Gold Rate</string>
+    <string name="label_24k_gold_rate">24K (99.50) Gold Rate</string>
     <string name="label_silver_rate">Silver Rate</string>
     <string name="label_rate_date">Rate Date</string>
     <string name="btn_save_rate">Save Rate</string>
@@ -92,12 +90,10 @@
     <string name="tab_gold">Gold</string>
     <string name="tab_silver">Silver</string>
     <string name="col_date">Date</string>
-    <string name="col_24k">24K</string>
-    <string name="col_22k">22K</string>
-    <string name="col_18k">18K</string>
+    <string name="col_24k">24K (99.50) (/gm)</string>
     <string name="col_silver_rate">Silver (/kg)</string>
     <string name="col_change">Change</string>
-    <string name="legend_24k_gold">24K Gold</string>
+    <string name="legend_24k_gold">24K (99.50) Gold</string>
     <string name="legend_silver_kg">Silver (/kg)</string>
 
     <string name="title_send_notification">Send Notification</string>
@@ -148,9 +144,7 @@
 
     <string name="welcome_label">Welcome</string>
     <string name="todays_gold_silver_banner">Today\'s Gold &amp; Silver Rate</string>
-    <string name="label_24k_gold">24K Gold</string>
-    <string name="label_22k_gold">22K Gold</string>
-    <string name="label_18k_gold">18K Gold</string>
+    <string name="label_24k_gold">24K (99.50) Gold</string>
     <string name="label_silver_999">Silver 999</string>
     <string name="nav_history">History</string>
     <string name="nav_notifications">Notifications</string>

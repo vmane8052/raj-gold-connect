@@ -77,16 +77,11 @@ class CustomerRequestsActivity : AppCompatActivity() {
     private fun refreshRequests() {
         CustomerApiClient.fetchPendingRequests(this) { list, err ->
             if (isFinishing || isDestroyed) return@fetchPendingRequests
-            if (list != null) {
-                adapter.submitList(list)
-                binding.tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-            } else {
-                val fallback = CustomerStore.getPendingRequests(this)
-                adapter.submitList(fallback)
-                binding.tvEmptyState.visibility = if (fallback.isEmpty()) View.VISIBLE else View.GONE
-                if (!err.isNullOrBlank()) {
-                    Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
-                }
+            val requests = list ?: emptyList()
+            adapter.submitList(requests)
+            binding.tvEmptyState.visibility = if (requests.isEmpty()) View.VISIBLE else View.GONE
+            if (list == null && !err.isNullOrBlank()) {
+                Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
             }
         }
     }

@@ -35,7 +35,7 @@ class SendNotificationActivity : AppCompatActivity() {
 
     private fun prefillRateMessage() {
         val gold24k = RateStore.formatIndianNumber(RateStore.getSnapshot(this).gold24k)
-        binding.etMessageContent.setText("आजचा 24K सोन्याचा भाव\n₹ $gold24k /gm आहे.")
+        binding.etMessageContent.setText("आजचा 24K (99.50) सोन्याचा भाव\n₹ $gold24k /gm आहे.")
     }
 
     private fun submitNotification() {

@@ -18,16 +18,6 @@ const goldRateSchema = new mongoose.Schema(
       required: true,
       min: 1
     },
-    rate22k: {
-      type: Number,
-      required: true,
-      min: 1
-    },
-    rate18k: {
-      type: Number,
-      required: true,
-      min: 1
-    },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -43,6 +33,8 @@ const goldRateSchema = new mongoose.Schema(
 goldRateSchema.set('toJSON', {
   transform: (_doc, ret) => {
     delete ret.__v;
+    delete ret.rate22k;
+    delete ret.rate18k;
     return ret;
   }
 });

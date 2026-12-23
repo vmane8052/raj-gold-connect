@@ -35,12 +35,9 @@ class CustomerHomeFragment : Fragment() {
             )
         }
 
-        val openGoldDetails = View.OnClickListener {
+        binding.cardGold24k.setOnClickListener {
             startActivity(Intent(requireContext(), GoldRateDetailsActivity::class.java))
         }
-        binding.cardGold24k.setOnClickListener(openGoldDetails)
-        binding.cardGold22k.setOnClickListener(openGoldDetails)
-        binding.cardGold18k.setOnClickListener(openGoldDetails)
 
         binding.cardSilver999.setOnClickListener {
             startActivity(Intent(requireContext(), SilverRateDetailsActivity::class.java))
@@ -67,8 +64,6 @@ class CustomerHomeFragment : Fragment() {
         val snapshot = RateStore.getSnapshot(ctx)
         val rupee = getString(R.string.currency_rupee)
         binding.tvRate24k.text = "$rupee ${RateStore.formatIndianNumber(snapshot.gold24k)}"
-        binding.tvRate22k.text = "$rupee ${RateStore.formatIndianNumber(snapshot.gold22k)}"
-        binding.tvRate18k.text = "$rupee ${RateStore.formatIndianNumber(snapshot.gold18k)}"
         binding.tvSilverRate.text = "$rupee ${RateStore.formatIndianNumber(snapshot.silverRate)}"
         binding.tvLastUpdated.text = "Last Updated : ${snapshot.lastUpdated}"
     }

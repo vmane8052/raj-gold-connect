@@ -101,37 +101,11 @@
                 android:textSize="34sp"
                 android:textStyle="bold" />
 
-            <View
-                android:layout_width="180dp"
-                android:layout_height="1.5dp"
-                android:layout_marginTop="20dp"
-                android:background="@color/whatsapp_preview_stroke" />
-
-            <TextView
-                android:id="@+id/tvRate22kLine"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="22K Gold - ₹ 61,800 / gm"
-                android:textColor="@color/purple_text_dark"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvRate18kLine"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="18K Gold - ₹ 50,500 / gm"
-                android:textColor="@color/purple_text_dark"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tvLastUpdated"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="24dp"
                 android:text="Last Updated : Today : 09:00 AM"
                 android:textColor="@color/purple_text_muted"
                 android:textSize="14sp"

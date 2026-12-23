@@ -134,7 +134,7 @@
                         android:id="@+id/tvCol2"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_weight="1.15"
                         android:gravity="end"
                         android:text="@string/col_24k"
                         android:textColor="@color/purple_text_dark"
@@ -147,7 +147,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="@string/col_22k"
+                        android:text="@string/col_change"
                         android:textColor="@color/purple_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -158,7 +158,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="@string/col_18k"
+                        android:visibility="gone"
                         android:textColor="@color/purple_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />

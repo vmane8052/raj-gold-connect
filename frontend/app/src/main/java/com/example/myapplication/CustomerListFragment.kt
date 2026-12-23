@@ -78,14 +78,12 @@ class CustomerListFragment : Fragment() {
 
     private fun reloadCustomers() {
         val ctx = context ?: return
-        CustomerApiClient.fetchCustomers(ctx) { list, _ ->
+        CustomerApiClient.fetchCustomers(ctx) { list, err ->
             if (!isAdded || _binding == null) return@fetchCustomers
-            if (list != null) {
-                allCustomers = list
-                applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
-            } else {
-                allCustomers = CustomerStore.getCustomers(ctx)
-                applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
+            allCustomers = list ?: emptyList()
+            applyFilter(binding.etSearchCustomer.text?.toString().orEmpty())
+            if (list == null && !err.isNullOrBlank()) {
+                Toast.makeText(ctx, err, Toast.LENGTH_SHORT).show()
             }
         }
     }
